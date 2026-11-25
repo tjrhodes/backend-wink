@@ -13,6 +13,8 @@ export const AUTHOR_NAME = "Brian Fox";
 export const POST_STATUSES = ["draft", "published"] as const;
 export type PostStatus = (typeof POST_STATUSES)[number];
 export const DEFAULT_POST_STATUS: PostStatus = "draft";
+/** The status that makes a post visible to blog readers. */
+export const PUBLISHED_STATUS: PostStatus = "published";
 
 /** How readers can combine several hashtags when filtering. */
 export const HASHTAG_MATCH_MODES = ["any", "all"] as const;
