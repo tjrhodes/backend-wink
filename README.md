@@ -202,9 +202,9 @@ deploy/deploy.sh you@your-vps [ssh-port]
 It builds the API locally, copies it up, then runs `deploy/on-the-server.sh` there with sudo:
 
 1. It checks for Node 22+.
-2. The first time, it installs MongoDB 8.0 from MongoDB's own repository. MongoDB listens only on 127.0.0.1.
+2. The first time, it installs MongoDB 8.0 from MongoDB's own repository. On Ubuntu releases newer than 24.04, which MongoDB doesn't publish packages for yet, it uses the 24.04 packages. MongoDB listens only on 127.0.0.1.
 3. It copies the API into `/opt/wink-blog` and runs it as its own system user.
 4. It sets up two systemd units: one for the API, and a timer that resets the sample posts every night.
-5. The first time, it adds the nginx site and an HTTPS certificate from certbot.
+5. The first time, it adds the nginx site. On every run it makes sure there's an HTTPS certificate from certbot, so a failed attempt is retried next time.
 
 Run it again to update. The settings live in one file, `deploy/wink-blog.env`, which both systemd units read.
