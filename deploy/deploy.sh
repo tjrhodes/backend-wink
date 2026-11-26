@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Puts the blog & CMS API online at https://wink.tomrhodes.it
+#
+# Run it from a checkout of the repo, on a computer with Node:
+#
+#     deploy/deploy.sh you@your-vps [ssh-port]
+#
+# It builds the API here, copies it up, and then runs deploy/on-the-server.sh
+# there with sudo (it asks for your password). Run it again whenever the API
+# changes: the first time it also installs MongoDB and sets up the services,
+# nginx and the certificate; after that it just updates.
+set -euo pipefail
+
+server="${1:?Say where: deploy/deploy.sh you@your-vps [ssh-port]}"
+port="${2:-22}"
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+upload="wink-blog-upload"
+
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+
+say "Checking the tools needed here"
+for tool in node npm rsync ssh; do
+	command -v "$tool" >/dev/null || { echo "Needs $tool, which isn't installed here."; exit 1; }
+done
+
+say "Building the API"
+(cd "$repo" && npm ci && npm run build)
+
+say "Copying everything up to $server"
+copy() { rsync -az --delete -e "ssh -p $port" "$@"; }
+ssh -p "$port" "$server" "mkdir -p $upload"
+copy "$repo/dist" "$repo/public" "$repo/deploy" "$repo/package.json" "$repo/package-lock.json" "$server:$upload/"
+
+say "Setting it up there (sudo will ask for your password)"
+ssh -t -p "$port" "$server" "sudo bash $upload/deploy/on-the-server.sh \"\$HOME/$upload\""

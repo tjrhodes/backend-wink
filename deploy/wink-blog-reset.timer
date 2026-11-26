@@ -1,0 +1,12 @@
+# Every night at 4:00 Rome time, put the sample posts back.
+# Persistent: if the server was off at 4:00, it runs once it's back.
+
+[Unit]
+Description=Nightly reset of the WiNK demo blog
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 Europe/Rome
+Persistent=true
+
+[Install]
+WantedBy=timers.target

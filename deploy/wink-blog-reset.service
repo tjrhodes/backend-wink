@@ -1,0 +1,19 @@
+# Puts the sample posts back (src/seed.ts), so the public demo is fresh
+# whatever visitors did to it. Run every night by wink-blog-reset.timer,
+# or by hand: sudo systemctl start wink-blog-reset
+
+[Unit]
+Description=WiNK blog & CMS API: reset to the sample posts
+After=mongod.service
+Wants=mongod.service
+
+[Service]
+Type=oneshot
+User=wink-blog
+WorkingDirectory=/opt/wink-blog
+EnvironmentFile=/opt/wink-blog/deploy/wink-blog.env
+ExecStart=/usr/bin/env node dist/seed.js
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

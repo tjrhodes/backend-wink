@@ -8,8 +8,8 @@ import { settings } from "./config.js";
 
 async function startServer() {
   await mongoose.connect(settings.mongoUri);
-  const server = createApp().listen(settings.port, () => {
-    console.log(`Blog API listening on http://localhost:${settings.port}`);
+  const server = createApp().listen(settings.port, settings.host, () => {
+    console.log(`Blog API listening on http://${settings.host}:${settings.port}`);
   });
   // When asked to stop (Ctrl+C, or Docker stopping us), finish cleanly.
   const stopServer = () => server.close(() => void mongoose.disconnect());

@@ -1,0 +1,25 @@
+# The blog & CMS API as a system service on the VPS: started at boot, and
+# again if it ever stops. Installed by deploy/on-the-server.sh.
+
+[Unit]
+Description=WiNK blog & CMS API (wink.tomrhodes.it)
+After=network.target mongod.service
+Wants=mongod.service
+
+[Service]
+Type=simple
+User=wink-blog
+WorkingDirectory=/opt/wink-blog
+EnvironmentFile=/opt/wink-blog/deploy/wink-blog.env
+ExecStart=/usr/bin/env node dist/server.js
+Restart=always
+RestartSec=2
+
+# It only needs to read its own files and listen on one local port.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
