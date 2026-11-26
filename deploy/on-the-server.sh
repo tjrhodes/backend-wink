@@ -23,31 +23,23 @@ check_node() {
 	fi
 }
 
-# MongoDB 8.0 from MongoDB's own package repository. It listens only on
-# 127.0.0.1 by default, so nothing outside the VPS can reach it.
+# MongoDB 9.0 from MongoDB's own package repository, which has packages for
+# Ubuntu 26.04, 24.04 and 22.04. It listens only on 127.0.0.1 by default, so
+# nothing outside the VPS can reach it.
 install_mongodb() {
-	say "Installing MongoDB 8.0"
+	say "Installing MongoDB 9.0"
 	grep -qw avx /proc/cpuinfo || { echo "This CPU lacks AVX, which MongoDB 5 and newer need."; exit 1; }
-	local release
-	release="$(mongodb_release_for_this_ubuntu)"
-	apt-get install -y gnupg curl
-	curl -fsSL https://pgp.mongodb.com/server-8.0.asc | gpg --yes -o /usr/share/keyrings/mongodb-server-8.0.gpg --dearmor
-	echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu $release/mongodb-org/8.0 multiverse" > /etc/apt/sources.list.d/mongodb-org-8.0.list
-	apt-get update
-	# Just the database server: fewer packages, so less that can clash on a newer Ubuntu.
-	apt-get install -y mongodb-org-server
-}
-
-# MongoDB publishes packages for Ubuntu 24.04, 22.04 and 20.04 only. On a newer
-# release (25.10, 26.04…) the 24.04 ("noble") packages are the closest fit,
-# and they generally install and run fine.
-mongodb_release_for_this_ubuntu() {
 	local ubuntu
 	ubuntu="$(. /etc/os-release && echo "$VERSION_CODENAME")"
-	case "$ubuntu" in
-		noble|jammy|focal) echo "$ubuntu" ;;
-		*) echo "Ubuntu '$ubuntu' has no MongoDB packages of its own yet: using the ones for 24.04 (noble)." >&2; echo noble ;;
-	esac
+	case "$ubuntu" in resolute|noble|jammy) ;; *) echo "MongoDB 9.0 supports Ubuntu 26.04, 24.04 and 22.04; this is '$ubuntu'."; exit 1 ;; esac
+	apt-get install -y gnupg curl
+	curl -fsSL https://pgp.mongodb.com/server-9.asc | gpg --yes -o /usr/share/keyrings/mongodb-server-9.gpg --dearmor
+	echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-9.gpg ] https://repo.mongodb.org/apt/ubuntu $ubuntu/mongodb-org/9.0 multiverse" > /etc/apt/sources.list.d/mongodb-org-9.0.list
+	# In case an earlier run added the 8.0 repository: one MongoDB source only.
+	rm -f /etc/apt/sources.list.d/mongodb-org-8.0.list
+	apt-get update
+	# Just the database server: the shell and tools aren't needed to run the API.
+	apt-get install -y mongodb-org-server
 }
 
 start_mongodb() {
