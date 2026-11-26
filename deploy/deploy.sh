@@ -12,7 +12,9 @@
 set -euo pipefail
 
 server="${1:?Say where: deploy/deploy.sh you@your-vps [ssh-port]}"
-port="${2:-22}"
+# With no port given, ssh uses your SSH config (so `deploy/deploy.sh tjrhodes` just works).
+ssh_options=()
+[ -n "${2:-}" ] && ssh_options=(-p "$2")
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 upload="wink-blog-upload"
 
@@ -27,9 +29,9 @@ say "Building the API"
 (cd "$repo" && npm ci && npm run build)
 
 say "Copying everything up to $server"
-copy() { rsync -az --delete -e "ssh -p $port" "$@"; }
-ssh -p "$port" "$server" "mkdir -p $upload"
+copy() { rsync -az --delete -e "ssh ${ssh_options[*]}" "$@"; }
+ssh "${ssh_options[@]}" "$server" "mkdir -p $upload"
 copy "$repo/dist" "$repo/public" "$repo/deploy" "$repo/package.json" "$repo/package-lock.json" "$server:$upload/"
 
 say "Setting it up there (sudo will ask for your password)"
-ssh -t -p "$port" "$server" "sudo bash $upload/deploy/on-the-server.sh \"\$HOME/$upload\""
+ssh -t "${ssh_options[@]}" "$server" "sudo bash $upload/deploy/on-the-server.sh \"\$HOME/$upload\""
