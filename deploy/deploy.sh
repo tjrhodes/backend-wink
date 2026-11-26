@@ -25,6 +25,16 @@ for tool in node npm rsync ssh; do
 	command -v "$tool" >/dev/null || { echo "Needs $tool, which isn't installed here."; exit 1; }
 done
 
+# The server installs exactly what package-lock.json lists, so it must be the
+# committed one: a lock file rewritten by a different npm version (newer npm
+# drops some optional packages) makes the server refuse to install.
+say "Checking the package files match what's committed"
+if ! git -C "$repo" diff --quiet -- package.json package-lock.json; then
+	echo "package.json or package-lock.json has changes that aren't committed."
+	echo "Commit them, or set them aside with: git stash push -- package.json package-lock.json"
+	exit 1
+fi
+
 say "Building the API"
 (cd "$repo" && npm ci && npm run build)
 
