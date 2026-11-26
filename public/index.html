@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Try the blog and CMS API built for the WiNK backend test." />
+    <meta name="theme-color" content="#1b2848" />
+    <title>Blog &amp; CMS API · Tom Rhodes</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/fira-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/test-page.css" />
+    <script type="module" src="/test-page.js"></script>
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="https://tomrhodes.it">Tom <b>Rhodes</b></a>
+      </div>
+    </header>
+
+    <section class="band">
+      <div class="wrap">
+        <p class="kicker">WiNK backend test</p>
+        <h1>Blog &amp; CMS API</h1>
+        <p class="intro">
+          A REST API for a blog and its content management system, built with Express, MongoDB and TypeScript.
+          Try every endpoint below: the blog's calls are open to everyone, the CMS's need the demo token.
+          The sample posts come back every night, so feel free to create, edit and delete.
+        </p>
+        <p class="links">
+          <a class="button" href="https://github.com/tjrhodes/backend-wink">Code on GitHub</a>
+          <a class="button ghost" href="https://github.com/tjrhodes/backend-wink#readme">Documentation</a>
+        </p>
+      </div>
+    </section>
+
+    <main class="wrap workbench">
+      <div class="endpoints">
+        <section class="settings" aria-label="Settings shared by the requests">
+          <label class="field">
+            <span class="label">CMS token</span>
+            <input id="cms-token" value="wink-cms-demo-token" autocomplete="off" spellcheck="false" />
+          </label>
+          <label class="toggle">
+            <input id="send-token" type="checkbox" checked />
+            <span>Send the token with CMS requests (untick it to see a 401)</span>
+          </label>
+          <label class="field">
+            <span class="label">Post id, for the single-post requests</span>
+            <input id="post-id" placeholder="Filled in from the last post returned, or click an id in a response" autocomplete="off" spellcheck="false" />
+          </label>
+        </section>
+
+        <h2 class="group-title">Blog <small>open to everyone, published posts only</small></h2>
+        <div id="blog-endpoints"></div>
+
+        <h2 class="group-title">CMS <small>needs the token</small></h2>
+        <div id="cms-endpoints"></div>
+      </div>
+
+      <aside class="exchange" aria-label="The last request and its response" aria-live="polite">
+        <h2 class="group-title">Request</h2>
+        <pre id="request-view" class="code">Pick an endpoint and press Send.</pre>
+        <h2 class="group-title">Response <span id="response-status"></span></h2>
+        <pre id="response-view" class="code"></pre>
+      </aside>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">Built by <a href="https://tomrhodes.it">Tom Rhodes</a> for WiNK.</div>
+    </footer>
+  </body>
+</html>

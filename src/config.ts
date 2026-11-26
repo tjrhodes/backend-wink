@@ -28,11 +28,16 @@ export const LIMITS = {
   hashtagsPerPost: 20,
   defaultPageSize: 10,
   maxPageSize: 50,
+  // The hosted demo is public, so each visitor gets a fair share of requests.
+  requestsPerMinute: 120,
 } as const;
 
 /** Settings that can change between computers come from environment variables. */
 export const settings = {
   port: Number(process.env.PORT ?? 3000),
+  // Which network address to listen on. On the server it's 127.0.0.1, so
+  // only nginx (on the same machine) can reach the API directly.
+  host: process.env.HOST ?? "localhost",
   mongoUri: process.env.MONGODB_URI ?? "mongodb://localhost:27017/wink-blog",
   // There is no login system in this exercise, so the CMS uses a fixed token.
   cmsToken: process.env.CMS_TOKEN ?? "wink-cms-demo-token",
