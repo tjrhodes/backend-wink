@@ -1,3 +1,5 @@
+**English** · [Italiano](README.it.md)
+
 # Blog & CMS API
 
 A REST API built with Express, MongoDB and TypeScript. It serves two clients:
