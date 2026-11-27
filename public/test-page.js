@@ -86,7 +86,7 @@ async function send(endpoint, form) {
   const started = performance.now();
   try {
     const response = await fetch(request.url, request);
-    showResponse(response, await bodyOf(response), Math.round(performance.now() - started));
+    showResponse(request, response, await bodyOf(response), Math.round(performance.now() - started));
   } catch {
     showStatus("No answer", "problem");
     page.responseView.textContent = "The API couldn't be reached.";
@@ -147,12 +147,25 @@ function showRequest({ method, url, headers, body }) {
   page.requestView.innerHTML = body ? `${lines}\n\n${highlightJson(JSON.parse(body))}` : lines;
 }
 
-function showResponse(response, body, milliseconds) {
+function showResponse(request, response, body, milliseconds) {
   showStatus(`${response.status} ${response.statusText} · ${milliseconds} ms`, response.ok ? "ok" : "problem");
-  page.responseView.innerHTML = body === undefined ? "(no content)" : highlightJson(body);
-  if (body?.id) usePostId(body.id);
+  const deletedPostId = request.method === "DELETE" && response.status === 204 ? page.postId.value.trim() : null;
+  page.responseView.innerHTML = body === undefined ? escapeHtml(explainNoContent(deletedPostId)) : highlightJson(body);
+  // A deleted post's id is no use any more; any other post that comes back is ready for the next request.
+  if (deletedPostId) forgetPostId();
+  else if (body?.id) usePostId(body.id);
   // On a phone the response is below the forms: bring it into view.
   if (!matchMedia("(min-width: 960px)").matches) page.responseView.scrollIntoView({ behavior: "smooth" });
+}
+
+/**
+ * A response with no body is a success that has nothing to send back (204).
+ * Say so in words, so it can't be mistaken for "nothing happened".
+ */
+function explainNoContent(deletedPostId) {
+  const meaning = "204 No Content means it worked, and there is nothing to send back.";
+  if (!deletedPostId) return meaning;
+  return `Post ${deletedPostId} deleted.\n\n${meaning} Reading or deleting it again now answers 404 Not Found.`;
 }
 
 function showStatus(text, kind) {
@@ -171,6 +184,11 @@ function askForPostId() {
 function usePostIdClicked(event) {
   const clickedId = event.target.closest(".post-id");
   if (clickedId) usePostId(clickedId.dataset.id);
+}
+
+function forgetPostId() {
+  page.postId.value = "";
+  flash(page.postId);
 }
 
 function usePostId(postId) {
